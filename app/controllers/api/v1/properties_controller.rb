@@ -41,9 +41,26 @@ module Api
           scope: Property.where(status: "active"),
           params: search_params
         ).call
-        paged = filtered.order(created_at: :desc).page(page_number).per(per_page)
+        ordered = order_properties_index(filtered)
+        paged = ordered.page(page_number).per(per_page)
         watched_ids = current_user.present? ? current_user.watched_properties.pluck(:id) : []
         Properties::IndexPayloadBuilder.call(scope: paged, watched_property_ids: watched_ids)
+      end
+
+      def order_properties_index(relation)
+        return relation.order(created_at: :desc) if current_user.blank?
+        join_sql = ActiveRecord::Base.sanitize_sql_array([
+          <<~SQL.squish,
+            LEFT OUTER JOIN watchlist_items AS watchlist_sort
+              ON watchlist_sort.property_id = properties.id
+              AND watchlist_sort.user_id = ?
+          SQL
+          current_user.id
+        ])
+        relation
+          .joins(join_sql)
+          .select("properties.*")
+          .order(Arel.sql("CASE WHEN watchlist_sort.id IS NOT NULL THEN 0 ELSE 1 END ASC, properties.created_at DESC"))
       end
 
       def watched_property_ids_for(property)
