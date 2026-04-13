@@ -10,6 +10,7 @@
 
 User.find_or_create_by!(email: "demo@landchecker.test") do |user|
   user.password = "password123"
+  user.password_confirmation = "password123"
 end
 
 Property.find_or_create_by!(title: "Modern Apartment", address: "101 Market St, San Francisco, CA") do |property|
