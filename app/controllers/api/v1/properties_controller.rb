@@ -71,7 +71,8 @@ module Api
       def search_params
         params.permit(
           :min_price, :max_price, :min_price_cents, :max_price_cents,
-          :bedrooms, :property_type, :q, :lat, :lng, :radius_km
+          :bedrooms, :property_type, :q, :lat, :lng, :radius_km,
+          :page, :per_page
         )
       end
 
